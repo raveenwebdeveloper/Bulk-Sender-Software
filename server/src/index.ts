@@ -2,6 +2,9 @@ import http from 'node:http';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Server as SocketServer } from 'socket.io';
 import { allowedOrigins, config } from './config.js';
 import { pool, writeAudit } from './db.js';
@@ -10,8 +13,13 @@ import { router } from './routes.js';
 import { setWaStatusEmitter } from './wa-adapter.js';
 import { runRetentionCleanup, startCampaignWorker } from './worker.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.resolve(__dirname, '../../dist');
+
 const app = express();
-app.use(helmet());
+app.disable('x-powered-by');
+app.set('trust proxy', config.NODE_ENV === 'production' ? 1 : false);
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '30mb' }));
 app.use(express.raw({ type: 'application/octet-stream', limit: '22mb' }));
 app.use(cookieParser());
@@ -30,6 +38,11 @@ app.use((req, res, next) => {
 });
 
 app.use('/api', router);
+app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
+if (config.NODE_ENV === 'production' && existsSync(path.join(clientDist, 'index.html'))) {
+  app.use(express.static(clientDist));
+  app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+}
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error('Bulk Sender API error:', err);
@@ -86,6 +99,6 @@ void runRetentionCleanup();
 setInterval(() => void runRetentionCleanup(), 24 * 60 * 60 * 1000);
 startCampaignWorker(io);
 
-server.listen(config.PORT, () => {
-  console.log(`Bulk Sender API + Socket.IO running on http://localhost:${config.PORT}`);
+server.listen(config.PORT, '0.0.0.0', () => {
+  console.log(`Bulk Sender API + Socket.IO running on http://0.0.0.0:${config.PORT}`);
 });
