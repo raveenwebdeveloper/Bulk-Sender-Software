@@ -1,0 +1,11 @@
+node_modules
+dist
+server/dist
+server/media
+server/wa-auth
+.env
+*.local
+*.log
+*.tsbuildinfo
+sessions/
+whatsapp/auth/

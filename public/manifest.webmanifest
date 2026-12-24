@@ -1,0 +1,10 @@
+{
+  "name": "Bulk Sender Platform",
+  "short_name": "Bulk Sender",
+  "description": "Campaign Automation, Contact Groups, Opt-Out Compliance & Delivery Analytics PWA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0fdf4",
+  "theme_color": "#064e3b",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
