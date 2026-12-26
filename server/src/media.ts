@@ -5,7 +5,9 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const MEDIA_DIR = path.resolve(__dirname, '../media');
+export const MEDIA_DIR = process.env.MEDIA_DIR
+  ? path.resolve(process.env.MEDIA_DIR)
+  : path.resolve(__dirname, '../media');
 export const MAX_MEDIA_BYTES = 20 * 1024 * 1024; // 20 MB limit
 
 const SAFE_KEY_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|mp4|webm|mov|pdf|docx|xlsx|xls|doc|csv|txt)$/;

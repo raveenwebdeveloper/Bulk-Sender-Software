@@ -103,6 +103,15 @@ void runRetentionCleanup();
 setInterval(() => void runRetentionCleanup(), 24 * 60 * 60 * 1000);
 startCampaignWorker(io);
 
+// Graceful shutdown so desktop app stops server cleanly
+async function shutdown() {
+  server.close();
+  await pool.end().catch(() => {});
+  process.exit(0);
+}
+process.on('SIGINT', () => void shutdown());
+process.on('SIGTERM', () => void shutdown());
+
 server.listen(config.PORT, '0.0.0.0', () => {
   console.log(`Bulk Sender API + Socket.IO running on http://0.0.0.0:${config.PORT}`);
 });

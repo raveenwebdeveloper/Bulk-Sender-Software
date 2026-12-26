@@ -14,7 +14,9 @@ import { pool } from './db.js';
 import { readMedia } from './media.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const WA_AUTH_ROOT = path.resolve(__dirname, '../wa-auth');
+const WA_AUTH_ROOT = process.env.WA_AUTH_DIR
+  ? path.resolve(process.env.WA_AUTH_DIR)
+  : path.resolve(__dirname, '../wa-auth');
 
 /**
  * Isolated WhatsApp Adapter Interface (BRD-BSW-001 SCP-06).
